@@ -21,7 +21,7 @@ flowchart LR
 
 - **Authoritative source precedence** — structured live catalog fields control size, status, rate, and availability; supplemental brochure chunks enrich context without overriding live values.
 - **Explicit conflict disclosure** — if a linked brochure cites a different square footage than the live catalog, the discrepancy is returned verbatim in `conflicts` rather than silently merged.
-- **Negation-guarded ontology** — domain concepts (`corner`, `vented`, `patio`, `divisible`, `second-gen`, `transit`, `loading`, `high-ceiling`) carry explicit exclusion patterns so negative statements never produce false positives.
+- **Negation-guarded ontology** — domain concepts (`corner`, `vented`, `patio`, `divisible`, `second-gen`, `transit`, `loading`, `high-ceiling`) carry explicit exclusion patterns so negative statements never produce false positives; explicitly negated features (e.g. `no patio`, `non-vented`) actively exclude listings that have them.
 - **Zero-credential fallback** — `POST /api/chat` runs with any OpenAI-compatible API when `LLM_API_KEY` is set, and degrades cleanly to a deterministic grounded summary when running locally without keys.
 
 ## Quickstart

@@ -1,4 +1,4 @@
-import { DOMAIN_ONTOLOGY, extractQueryConcepts, textHasConcept } from "./ontology";
+import { DOMAIN_ONTOLOGY, extractNegatedConcepts, extractQueryConcepts, textHasConcept } from "./ontology";
 import type {
   CatalogItem,
   MatchEvidence,
@@ -33,6 +33,10 @@ const STOP_WORDS = new Set([
   "the",
   "to",
   "with",
+  "no",
+  "not",
+  "non",
+  "without",
 ]);
 
 function parseNumberToken(token: string): number {
@@ -92,6 +96,11 @@ export function parseSqftConstraint(query: string): {
 function extractKeywords(strippedQuery: string): string[] {
   let working = strippedQuery;
   for (const concept of DOMAIN_ONTOLOGY) {
+    // Strip negated phrases whole ("no patio") before concept patterns so the
+    // negation never leaves behind junk tokens like "no" or "non-".
+    for (const guard of concept.excludedBy ?? []) {
+      working = working.replace(new RegExp(guard.source, "gi"), " ");
+    }
     for (const pattern of concept.patterns) {
       working = working.replace(new RegExp(pattern.source, "gi"), " ");
     }
@@ -130,12 +139,32 @@ export function searchCatalog(query: string, catalog: readonly CatalogItem[]): S
   const trimmed = query.trim();
   const { constraint: sqft, strippedQuery } = parseSqftConstraint(trimmed);
   const queryConcepts = extractQueryConcepts(trimmed);
+  const negatedConcepts = extractNegatedConcepts(trimmed);
   const keywords = extractKeywords(strippedQuery);
 
   const liveItems = catalog.filter((item) => item.status === "live");
   const results: SearchResult[] = [];
 
   for (const item of liveItems) {
+    const catalogCorpus = [
+      item.name,
+      item.district,
+      item.summary,
+      item.ceilingHeight ?? "",
+      ...item.features,
+    ].join("\n");
+
+    // A query that explicitly negates a feature ("no patio", "non-vented")
+    // must never return listings that have it.
+    const violatesNegation = negatedConcepts.some(
+      (concept) =>
+        textHasConcept(catalogCorpus, concept) ||
+        item.brochureChunks.some((chunk) => textHasConcept(chunk.text, concept)),
+    );
+    if (violatesNegation) {
+      continue;
+    }
+
     const evidence: MatchEvidence[] = [];
     let score = 0;
 
@@ -158,14 +187,6 @@ export function searchCatalog(query: string, catalog: readonly CatalogItem[]): S
         detail: `Live catalog lists ${sizeLabel} (matches ${sqft.label})`,
       });
     }
-
-    const catalogCorpus = [
-      item.name,
-      item.district,
-      item.summary,
-      item.ceilingHeight ?? "",
-      ...item.features,
-    ].join("\n");
 
     let allConceptsMatched = true;
     const matchedConcepts: string[] = [];
@@ -264,6 +285,7 @@ export function searchCatalog(query: string, catalog: readonly CatalogItem[]): S
     parsed: {
       sqft,
       concepts: queryConcepts.map((c) => c.label),
+      negatedConcepts: negatedConcepts.map((c) => c.label),
       keywords,
     },
     results,

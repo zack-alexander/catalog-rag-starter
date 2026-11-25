@@ -121,6 +121,7 @@ export default function HomePage() {
 
         {(searchData.parsed.sqft ||
           searchData.parsed.concepts.length > 0 ||
+          searchData.parsed.negatedConcepts.length > 0 ||
           searchData.parsed.keywords.length > 0) && (
           <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
             <span>Parsed query:</span>
@@ -132,6 +133,11 @@ export default function HomePage() {
             {searchData.parsed.concepts.map((concept) => (
               <span key={concept} className="rounded bg-zinc-900 px-2 py-0.5 text-emerald-300">
                 Concept: {concept}
+              </span>
+            ))}
+            {searchData.parsed.negatedConcepts.map((concept) => (
+              <span key={concept} className="rounded bg-zinc-900 px-2 py-0.5 text-red-300">
+                Exclude: {concept}
               </span>
             ))}
             {searchData.parsed.keywords.map((kw) => (

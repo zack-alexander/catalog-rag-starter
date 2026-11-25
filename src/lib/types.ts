@@ -55,6 +55,7 @@ export interface SearchResponse {
   readonly parsed: {
     readonly sqft: ParsedSqftConstraint | null;
     readonly concepts: readonly string[];
+    readonly negatedConcepts: readonly string[];
     readonly keywords: readonly string[];
   };
   readonly results: readonly SearchResult[];

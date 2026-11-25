@@ -69,28 +69,41 @@ export async function generateGroundedReply(search: SearchResponse): Promise<Ass
     2,
   );
 
-  const response = await fetch(`${baseUrl}/chat/completions`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.2,
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are a grounded catalog assistant. Cite only facts present in the provided tool results. Live catalog values always take precedence over brochure excerpts; disclose any listed source conflicts verbatim.",
-        },
-        {
-          role: "user",
-          content: `Query: ${search.query}\n\nTool results (search_catalog):\n${context}`,
-        },
-      ],
-    }),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      // Degrade to the deterministic summary instead of hanging the request
+      // when the configured endpoint is slow or unreachable.
+      signal: AbortSignal.timeout(15_000),
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are a grounded catalog assistant. Cite only facts present in the provided tool results. Live catalog values always take precedence over brochure excerpts; disclose any listed source conflicts verbatim.",
+          },
+          {
+            role: "user",
+            content: `Query: ${search.query}\n\nTool results (search_catalog):\n${context}`,
+          },
+        ],
+      }),
+    });
+  } catch {
+    return {
+      mode: "deterministic-fallback",
+      model: "deterministic-engine",
+      answer: buildDeterministicSummary(search),
+      search,
+    };
+  }
 
   if (!response.ok) {
     return {

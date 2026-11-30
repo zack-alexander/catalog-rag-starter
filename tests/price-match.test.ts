@@ -26,6 +26,15 @@ describe("price parsing", () => {
     expect(claim.retailer).toBe("Nordstrom");
     expect(claim.title.toLowerCase()).toContain("cashmere");
   });
+
+  it("does not treat possessive brand endings as size S", () => {
+    const claim = parsePriceMatchInput(
+      "Levi's Trucker Denim Jacket Indigo M — $78 at Macy's",
+    );
+    expect(claim.brand).toBe("Levi's");
+    expect(claim.size).toBe("M");
+    expect(claim.color).toBe("Indigo");
+  });
 });
 
 describe("identity matching", () => {

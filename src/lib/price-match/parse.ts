@@ -99,8 +99,42 @@ function extractSize(text: string): string | undefined {
   const waist = text.match(SIZE_WAIST);
   if (waist) return `${waist[1]}x${waist[2]}`;
 
-  const letter = text.match(SIZE_LETTER);
-  if (letter) return letter[1].toUpperCase();
+  // Prefer sizes next to separators / size cues so possessives like "Levi's" never win.
+  const cuedLetter = text.match(
+    /(?:^|[\s/—–\-|,])\s*(?:size|sz)?\s*(XXS|XS|S|M|L|XL|XXL|XXXL)\b/i,
+  );
+  // Require the match not to be the trailing "s" of a possessive brand (e.g. Levi's)
+  if (cuedLetter) {
+    const idx = cuedLetter.index ?? 0;
+    const matched = cuedLetter[1];
+    const before = text.slice(Math.max(0, idx - 2), idx + cuedLetter[0].indexOf(matched));
+    const possessive = /[A-Za-z]'\s*$/.test(before) && matched.length === 1;
+    if (!possessive) {
+      // If multiple letter sizes appear, prefer the last cued one (usually "... Grey / M")
+      const all = [
+        ...text.matchAll(
+          /(?:^|[\s/—–\-|,])\s*(?:size|sz)?\s*(XXS|XS|S|M|L|XL|XXL|XXXL)\b/gi,
+        ),
+      ].filter((m) => {
+        const mIdx = m.index ?? 0;
+        const tok = m[1];
+        const prev = text.slice(Math.max(0, mIdx - 2), mIdx + m[0].indexOf(tok));
+        return !(/[A-Za-z]'\s*$/.test(prev) && tok.length === 1);
+      });
+      const pick = all[all.length - 1];
+      if (pick) return pick[1].toUpperCase();
+    }
+  }
+
+  // Standalone letter size with word boundaries, still skipping possessives
+  const letterMatches = [...text.matchAll(new RegExp(SIZE_LETTER.source, "gi"))].filter((m) => {
+    const mIdx = m.index ?? 0;
+    const prev = text.slice(Math.max(0, mIdx - 2), mIdx);
+    return !(/[A-Za-z]'\s*$/.test(prev) && m[1].length === 1);
+  });
+  if (letterMatches.length > 0) {
+    return letterMatches[letterMatches.length - 1][1].toUpperCase();
+  }
 
   // Shoe / belt numeric sizes — only when preceded by size/cue words or slash separators
   const sizeCue = text.match(

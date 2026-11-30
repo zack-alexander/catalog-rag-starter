@@ -2,10 +2,121 @@
 
 :root {
   color-scheme: dark;
+  --ink: #0c0f12;
+  --ink-elevated: #14191f;
+  --stone: #8b939e;
+  --stone-bright: #c5ccd6;
+  --paper: #e8ecef;
+  --accent: #1ec8c1;
+  --accent-dim: #0f7a76;
+  --oxide: #e05a3c;
+  --oxide-dim: #9a3d2a;
+  --warn: #e6b84d;
+  --border: rgba(197, 204, 214, 0.12);
+  --border-strong: rgba(197, 204, 214, 0.22);
 }
 
 body {
-  background: #0a0a0c;
-  color: #f4f4f5;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background:
+    radial-gradient(ellipse 90% 60% at 10% -10%, rgba(30, 200, 193, 0.08), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 100% 0%, rgba(224, 90, 60, 0.06), transparent 50%),
+    linear-gradient(165deg, #0c0f12 0%, #10151b 45%, #0a0d10 100%);
+  background-attachment: fixed;
+  color: var(--paper);
+  font-family: var(--font-body), ui-sans-serif, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), ui-sans-serif, sans-serif;
+}
+
+@keyframes pm-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pm-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pm-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.pm-enter {
+  animation: pm-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pm-enter-delay-1 {
+  animation-delay: 0.06s;
+}
+
+.pm-enter-delay-2 {
+  animation-delay: 0.12s;
+}
+
+.pm-enter-delay-3 {
+  animation-delay: 0.18s;
+}
+
+.pm-fade {
+  animation: pm-fade-in 0.35s ease both;
+}
+
+.pm-loading-dot {
+  animation: pm-pulse-soft 1.1s ease-in-out infinite;
+}
+
+.mode-toggle-btn {
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.mode-toggle-btn:hover {
+  transform: translateY(-1px);
+}
+
+.pm-result-card {
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pm-result-card:hover {
+  border-color: rgba(30, 200, 193, 0.35);
+  transform: translateY(-2px);
+}
+
+.claim-chip {
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.claim-chip:hover {
+  border-color: rgba(30, 200, 193, 0.45);
+  color: var(--paper);
+  background-color: rgba(30, 200, 193, 0.08);
 }

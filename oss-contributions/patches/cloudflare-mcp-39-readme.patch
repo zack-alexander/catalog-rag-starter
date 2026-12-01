@@ -1,0 +1,11 @@
+--- a/README.md
++++ b/README.md
+@@ -14,6 +14,8 @@
+ ## Get Started
+ 
+ MCP URL: `https://mcp.cloudflare.com/mcp`
++
++Per-client setup (including the required `"type": "http"` field): [Claude Code](docs/connection-guides/claude-code.md), [Cursor](docs/connection-guides/cursor.md), [Windsurf](docs/connection-guides/windsurf.md).
+ 
+ ### Option 1: OAuth (Recommended)
+ 

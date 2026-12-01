@@ -2,7 +2,7 @@
 
 Next.js + TypeScript starter with two playgrounds:
 
-1. **Grounded catalog search** for commercial real estate: ontology parsing, live listings ranked over brochure text, optional LLM synthesis.
+1. **Grounded catalog search** for commercial real estate: ontology parsing, live listings ranked over brochure text, deterministic grounded summary.
 2. **Price Match** for retail claims: match the product first, then compare the claimed price to the live shelf and surface ad conflicts.
 
 ![catalog-rag-starter UI showing parsed ontology constraints, deterministic grounded summary, live catalog match rationale, and explicit brochure conflict disclosure](docs/preview.png)
@@ -14,7 +14,7 @@ Toggle on the home page:
 - **Catalog Search** — CRE search with ontology constraints and brochure precedence.
 - **Price Match** — competitor claim → identity / near-match → `$delta` + conflict disclosure. Share with `?mode=price-match&claim=...`.
 
-## Why parse before the LLM?
+## Why parse before synthesis?
 
 Vector search alone can match `non-vented` when you asked for `vented`, invent square-footage bounds, or mix stale brochure numbers into live inventory. This repo keeps those steps separate:
 
@@ -23,7 +23,7 @@ flowchart LR
   Q[Natural-language query] --> P[Query Parser<br/>SF range + Ontology + Keywords]
   P --> E[Deterministic Engine<br/>Live Catalog > Brochure Chunks]
   E --> C[Conflict Detector<br/>Flags brochure vs. live drift]
-  E --> A[POST /api/chat<br/>LLM synthesis or deterministic fallback]
+  E --> A[POST /api/chat<br/>deterministic grounded summary]
   C --> A
 ```
 
@@ -52,7 +52,7 @@ flowchart LR
 
 ```bash
 npm install
-cp .env.example .env.local   # optional: add LLM_API_KEY for LLM synthesis
+cp .env.example .env.local   # no LLM secrets; chat never calls a paid LLM
 npm run dev -- -p 3457
 ```
 

@@ -72,7 +72,7 @@ export function CatalogSearchPanel() {
           Grounded Catalog Search
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-[var(--stone-bright)]">
-          Deterministic ontology retrieval with optional LLM synthesis. Live catalog fields outrank
+          Deterministic ontology retrieval with a grounded summary. Live catalog fields outrank
           brochures; negation guards and source conflicts stay explicit.
         </p>
       </header>
@@ -163,7 +163,7 @@ export function CatalogSearchPanel() {
               Grounded Summary
             </span>
             <span className="rounded border border-[var(--border)] bg-[var(--ink)] px-2 py-0.5">
-              {assistant.mode === "llm" ? `LLM · ${assistant.model}` : "Deterministic fallback"}
+              Deterministic grounded summary
             </span>
           </div>
           <div className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--paper)]">

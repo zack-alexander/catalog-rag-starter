@@ -104,21 +104,16 @@ describe("negation handling", () => {
     expect(ids).not.toContain("foundry-hall-310");
   });
 
-  it("falls back deterministically when the LLM endpoint is unreachable", async () => {
-    process.env.LLM_API_KEY = "test-key";
-    process.env.LLM_BASE_URL = "http://127.0.0.1:9/v1";
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockRejectedValue(new TypeError("fetch failed")),
-    );
+  it("never calls fetch and always returns deterministic mode", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
     try {
       const search = searchCatalog("Midtown transit", SAMPLE_CATALOG);
       const reply = await generateGroundedReply(search);
-      expect(reply.mode).toBe("deterministic-fallback");
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(reply.mode).toBe("deterministic");
       expect(reply.answer).toContain("Midtown Exchange Inline");
     } finally {
-      delete process.env.LLM_API_KEY;
-      delete process.env.LLM_BASE_URL;
       vi.unstubAllGlobals();
     }
   });

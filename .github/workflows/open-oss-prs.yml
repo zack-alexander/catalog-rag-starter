@@ -11,12 +11,20 @@ on:
           - swr-site-482
           - cloudflare-mcp-39
         default: both
+  issues:
+    types: [opened]
+  push:
+    paths:
+      - "oss-contributions/TRIGGER"
 
 permissions:
   contents: read
 
 jobs:
   open-prs:
+    if: >-
+      github.event_name != 'issues' ||
+      contains(github.event.issue.title, '[open-oss-prs]')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -53,7 +61,9 @@ jobs:
       - name: Open OSS pull requests
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
-          TARGETS: ${{ inputs.targets }}
+          # workflow_dispatch uses the input; issue/push default to swr-site-482 only
+          # (skip cloudflare mcp while upstream #315 is open)
+          TARGETS: ${{ github.event_name == 'workflow_dispatch' && inputs.targets || 'swr-site-482' }}
         run: |
           chmod +x oss-contributions/scripts/open-oss-prs.sh
           oss-contributions/scripts/open-oss-prs.sh

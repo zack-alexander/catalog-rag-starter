@@ -1,19 +1,22 @@
 # catalog-rag-starter
 
-A reference Next.js + TypeScript starter for **grounded catalog search** and a deterministic **Price Match** playground: pairing conservative domain-ontology retrieval with optional LLM synthesis, plus clothing-first retail identity matching with live-vs-ad conflict disclosure.
+Next.js + TypeScript starter with two playgrounds:
+
+1. **Grounded catalog search** for commercial real estate: ontology parsing, live listings ranked over brochure text, optional LLM synthesis.
+2. **Price Match** for retail claims: match the product first, then compare the claimed price to the live shelf and surface ad conflicts.
 
 ![catalog-rag-starter UI showing parsed ontology constraints, deterministic grounded summary, live catalog match rationale, and explicit brochure conflict disclosure](docs/preview.png)
 
 ## Modes
 
-The home playground toggles between:
+Toggle on the home page:
 
-- **Catalog Search** — existing CRE grounded search (ontology + brochure precedence).
-- **Price Match** — competitor claim → identity/near-match → `$delta` + conflict disclosure. Shareable via `?mode=price-match&claim=...`.
+- **Catalog Search** — CRE search with ontology constraints and brochure precedence.
+- **Price Match** — competitor claim → identity / near-match → `$delta` + conflict disclosure. Share with `?mode=price-match&claim=...`.
 
-## Why deterministic retrieval before the LLM?
+## Why parse before the LLM?
 
-Pure vector search frequently conflates negated terms (matching `non-vented` when a user asks for `vented`), hallucinates numeric constraints, or blends stale brochure figures into current inventory. This starter separates concerns:
+Vector search alone can match `non-vented` when you asked for `vented`, invent square-footage bounds, or mix stale brochure numbers into live inventory. This repo keeps those steps separate:
 
 ```mermaid
 flowchart LR
@@ -26,7 +29,7 @@ flowchart LR
 
 ## Price Match Engine
 
-Clothing-first sample catalog (majority apparel) with 1–2 non-apparel SKUs (earbuds, cast-iron skillet) so generality is obvious. No auth, no database, no LLM — identity matching is fully deterministic.
+The sample catalog is mostly clothing, with earbuds and a cast-iron skillet included so you can try non-apparel. No auth, no database, no LLM in the matcher — identity matching is deterministic.
 
 ```mermaid
 flowchart LR
@@ -38,12 +41,12 @@ flowchart LR
   Conflict --> API
 ```
 
-### Key rules
+### Rules
 
-- **Live shelf is authoritative** — `livePriceCents` drives `$delta` and decisions (`match_or_beat` | `equivalent_price` | `higher_than_ad`).
-- **Identity before price** — GTIN > SKU > brand + title overlap + size/color. Unrelated items are never returned just because the price is close.
-- **Archived excluded** — `status !== "live"` never matches.
-- **Conflict disclosure** — when `competitorAds` diverge from live shelf, results include explicit conflicts (same philosophy as CRE brochure conflicts).
+- **Live shelf wins.** `livePriceCents` drives `$delta` and the decision: `match_or_beat`, `equivalent_price`, or `higher_than_ad`.
+- **Product before price.** Prefer GTIN, then SKU, then brand + title overlap + size/color. A close price alone never produces a match.
+- **Archived stays out.** `status !== "live"` is excluded.
+- **Show ad conflicts.** When `competitorAds` disagree with the shelf, return them the same way CRE search returns brochure conflicts.
 
 ## Quickstart
 
@@ -53,18 +56,18 @@ cp .env.example .env.local   # optional: add LLM_API_KEY for LLM synthesis
 npm run dev -- -p 3457
 ```
 
-Open [http://127.0.0.1:3457](http://127.0.0.1:3457) (Price Match) or [http://127.0.0.1:3457?mode=catalog](http://127.0.0.1:3457?mode=catalog) (CRE search).
+Open [http://127.0.0.1:3457](http://127.0.0.1:3457) for Price Match, or [http://127.0.0.1:3457?mode=catalog](http://127.0.0.1:3457?mode=catalog) for CRE search.
 
 ## API
 
-### Catalog search (existing)
+### Catalog search
 
-- `POST /api/search` — `{ "query": "Corner around 2,500 SF with patio" }` → parsed constraints, ranked matches, source evidence, and source conflicts.
-- `POST /api/chat` — `{ "query": "Vented space with loading dock" }` → grounded assistant response backed by `searchCatalog`.
+- `POST /api/search` — `{ "query": "Corner around 2,500 SF with patio" }` → parsed constraints, ranked matches, evidence, conflicts.
+- `POST /api/chat` — `{ "query": "Vented space with loading dock" }` → grounded reply backed by `searchCatalog`.
 
 ### Price match
 
-- `POST /api/price-match` — structured fields **or** free-text `query`.
+- `POST /api/price-match` — structured fields or free-text `query`.
 
 Structured:
 
@@ -74,7 +77,7 @@ curl -s http://127.0.0.1:3457/api/price-match \
   -d '{"title":"The Cashmere Crew","price":"$148","brand":"Everlane","size":"M","color":"Heather Grey"}'
 ```
 
-Free-text claim (conflict demo — Nordstrom ad vs live shelf):
+Free-text (Nordstrom ad vs live shelf):
 
 ```bash
 curl -s http://127.0.0.1:3457/api/price-match \
@@ -82,7 +85,7 @@ curl -s http://127.0.0.1:3457/api/price-match \
   -d '{"query":"Everlane The Cashmere Crew — Heather Grey / M — $148 at Nordstrom"}'
 ```
 
-Undercut conflict (Macy’s ad cheaper than live denim jacket):
+Undercut example (Macy’s ad cheaper than live denim jacket):
 
 ```bash
 curl -s http://127.0.0.1:3457/api/price-match \
@@ -90,7 +93,7 @@ curl -s http://127.0.0.1:3457/api/price-match \
   -d '{"query":"Levi'\''s Trucker Denim Jacket Indigo M — $78 at Macy'\''s"}'
 ```
 
-Response shape: `{ claim, results, emptyReason? }` where each result includes `matchKind`, `confidence`, `deltaCents`, `decision`, `evidence`, and `conflicts`.
+Response: `{ claim, results, emptyReason? }`. Each result has `matchKind`, `confidence`, `deltaCents`, `decision`, `evidence`, and `conflicts`.
 
 ## Quality checks
 

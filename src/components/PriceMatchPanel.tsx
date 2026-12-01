@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   AlertTriangle,
   ArrowDownRight,
   ArrowUpRight,
   CheckCircle2,
+  ChevronDown,
   Equal,
   Tag,
 } from "lucide-react";
@@ -90,16 +91,19 @@ function syncUrl(claimText: string) {
 }
 
 export function PriceMatchPanel() {
+  const [claimText, setClaimText] = useState("");
   const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
   const [brand, setBrand] = useState("");
   const [size, setSize] = useState("");
   const [color, setColor] = useState("");
-  const [rawClaim, setRawClaim] = useState<string | null>(null);
+  const [showStructured, setShowStructured] = useState(false);
+  const [usedFreeText, setUsedFreeText] = useState(false);
   const [data, setData] = useState<PriceMatchResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const resultsRef = useRef<HTMLElement | null>(null);
 
   const runClaim = useCallback(async (opts: {
     query?: string;
@@ -108,10 +112,12 @@ export function PriceMatchPanel() {
     brand?: string;
     size?: string;
     color?: string;
+    fromFreeText: boolean;
   }) => {
     setLoading(true);
     setError(null);
     setHasSubmitted(true);
+    setUsedFreeText(opts.fromFreeText);
     try {
       const body =
         opts.query?.trim()
@@ -135,15 +141,17 @@ export function PriceMatchPanel() {
       }
       setData(payload);
       if (opts.query) {
-        setRawClaim(opts.query);
+        setClaimText(opts.query);
         syncUrl(opts.query);
       } else {
         const composed = [opts.brand, opts.title, opts.color, opts.size, opts.price]
           .filter(Boolean)
           .join(" ");
-        setRawClaim(composed);
         syncUrl(composed);
       }
+      requestAnimationFrame(() => {
+        resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Price match failed");
       setData(null);
@@ -158,23 +166,30 @@ export function PriceMatchPanel() {
     const titleParam = params.get("title");
     const priceParam = params.get("price");
     if (claim?.trim()) {
-      setRawClaim(claim);
-      void runClaim({ query: claim });
+      setClaimText(claim);
+      void runClaim({ query: claim, fromFreeText: true });
     } else if (titleParam?.trim() && priceParam?.trim()) {
       setTitle(titleParam);
       setPrice(priceParam);
-      void runClaim({ title: titleParam, price: priceParam });
+      setShowStructured(true);
+      void runClaim({ title: titleParam, price: priceParam, fromFreeText: false });
     }
   }, [runClaim]);
 
-  function handleSubmit(event: FormEvent) {
+  function handleFreeTextSubmit(event: FormEvent) {
     event.preventDefault();
-    void runClaim({ title, price, brand, size, color });
+    if (!claimText.trim()) return;
+    void runClaim({ query: claimText, fromFreeText: true });
+  }
+
+  function handleStructuredSubmit(event: FormEvent) {
+    event.preventDefault();
+    void runClaim({ title, price, brand, size, color, fromFreeText: false });
   }
 
   function applyExample(claim: string) {
-    setRawClaim(claim);
-    void runClaim({ query: claim });
+    setClaimText(claim);
+    void runClaim({ query: claim, fromFreeText: true });
   }
 
   return (
@@ -194,74 +209,22 @@ export function PriceMatchPanel() {
       </header>
 
       <section className="flex flex-col gap-4">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1.5 sm:col-span-2">
-              <span className="text-xs font-medium uppercase tracking-wider text-[var(--stone)]">
-                Product title
-              </span>
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="The Cashmere Crew"
-                className="rounded-lg border border-[var(--border-strong)] bg-[var(--ink-elevated)] px-3.5 py-2.5 text-sm text-[var(--paper)] placeholder:text-[var(--stone)] focus:border-[var(--accent)] focus:outline-none"
-                required
-              />
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium uppercase tracking-wider text-[var(--stone)]">
-                Claimed price
-              </span>
-              <input
-                type="text"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder="$128 or 128"
-                className="rounded-lg border border-[var(--border-strong)] bg-[var(--ink-elevated)] px-3.5 py-2.5 text-sm text-[var(--paper)] placeholder:text-[var(--stone)] focus:border-[var(--accent)] focus:outline-none"
-                required
-              />
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium uppercase tracking-wider text-[var(--stone)]">
-                Brand (optional)
-              </span>
-              <input
-                type="text"
-                value={brand}
-                onChange={(e) => setBrand(e.target.value)}
-                placeholder="Everlane"
-                className="rounded-lg border border-[var(--border-strong)] bg-[var(--ink-elevated)] px-3.5 py-2.5 text-sm text-[var(--paper)] placeholder:text-[var(--stone)] focus:border-[var(--accent)] focus:outline-none"
-              />
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium uppercase tracking-wider text-[var(--stone)]">
-                Size (optional)
-              </span>
-              <input
-                type="text"
-                value={size}
-                onChange={(e) => setSize(e.target.value)}
-                placeholder="M / 32x30 / 10"
-                className="rounded-lg border border-[var(--border-strong)] bg-[var(--ink-elevated)] px-3.5 py-2.5 text-sm text-[var(--paper)] placeholder:text-[var(--stone)] focus:border-[var(--accent)] focus:outline-none"
-              />
-            </label>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium uppercase tracking-wider text-[var(--stone)]">
-                Color (optional)
-              </span>
-              <input
-                type="text"
-                value={color}
-                onChange={(e) => setColor(e.target.value)}
-                placeholder="Heather Grey"
-                className="rounded-lg border border-[var(--border-strong)] bg-[var(--ink-elevated)] px-3.5 py-2.5 text-sm text-[var(--paper)] placeholder:text-[var(--stone)] focus:border-[var(--accent)] focus:outline-none"
-              />
-            </label>
-          </div>
+        <form onSubmit={handleFreeTextSubmit} className="flex flex-col gap-3">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-medium uppercase tracking-wider text-[var(--stone)]">
+              Competitor claim
+            </span>
+            <textarea
+              value={claimText}
+              onChange={(e) => setClaimText(e.target.value)}
+              placeholder="Everlane The Cashmere Crew — Heather Grey / M — $148 at Nordstrom"
+              rows={3}
+              className="resize-y rounded-lg border border-[var(--border-strong)] bg-[var(--ink-elevated)] px-3.5 py-2.5 text-sm text-[var(--paper)] placeholder:text-[var(--stone)] focus:border-[var(--accent)] focus:outline-none"
+            />
+          </label>
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !claimText.trim()}
             className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-[var(--ink)] transition hover:brightness-110 disabled:opacity-50 sm:w-auto"
           >
             <Tag className="h-4 w-4" />
@@ -286,6 +249,97 @@ export function PriceMatchPanel() {
             ))}
           </div>
         </div>
+
+        <div className="flex flex-col gap-3 border-t border-[var(--border)] pt-4">
+          <button
+            type="button"
+            onClick={() => setShowStructured((open) => !open)}
+            className="inline-flex items-center gap-1.5 self-start text-xs font-medium uppercase tracking-wider text-[var(--stone)] transition hover:text-[var(--stone-bright)]"
+            aria-expanded={showStructured}
+          >
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform ${showStructured ? "rotate-180" : ""}`}
+            />
+            Or enter structured fields
+          </button>
+
+          {showStructured && (
+            <form onSubmit={handleStructuredSubmit} className="flex flex-col gap-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="flex flex-col gap-1.5 sm:col-span-2">
+                  <span className="text-xs font-medium uppercase tracking-wider text-[var(--stone)]">
+                    Product title
+                  </span>
+                  <input
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="The Cashmere Crew"
+                    className="rounded-lg border border-[var(--border-strong)] bg-[var(--ink-elevated)] px-3.5 py-2.5 text-sm text-[var(--paper)] placeholder:text-[var(--stone)] focus:border-[var(--accent)] focus:outline-none"
+                    required
+                  />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-xs font-medium uppercase tracking-wider text-[var(--stone)]">
+                    Claimed price
+                  </span>
+                  <input
+                    type="text"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    placeholder="$128 or 128"
+                    className="rounded-lg border border-[var(--border-strong)] bg-[var(--ink-elevated)] px-3.5 py-2.5 text-sm text-[var(--paper)] placeholder:text-[var(--stone)] focus:border-[var(--accent)] focus:outline-none"
+                    required
+                  />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-xs font-medium uppercase tracking-wider text-[var(--stone)]">
+                    Brand (optional)
+                  </span>
+                  <input
+                    type="text"
+                    value={brand}
+                    onChange={(e) => setBrand(e.target.value)}
+                    placeholder="Everlane"
+                    className="rounded-lg border border-[var(--border-strong)] bg-[var(--ink-elevated)] px-3.5 py-2.5 text-sm text-[var(--paper)] placeholder:text-[var(--stone)] focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-xs font-medium uppercase tracking-wider text-[var(--stone)]">
+                    Size (optional)
+                  </span>
+                  <input
+                    type="text"
+                    value={size}
+                    onChange={(e) => setSize(e.target.value)}
+                    placeholder="M / 32x30 / 10"
+                    className="rounded-lg border border-[var(--border-strong)] bg-[var(--ink-elevated)] px-3.5 py-2.5 text-sm text-[var(--paper)] placeholder:text-[var(--stone)] focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-xs font-medium uppercase tracking-wider text-[var(--stone)]">
+                    Color (optional)
+                  </span>
+                  <input
+                    type="text"
+                    value={color}
+                    onChange={(e) => setColor(e.target.value)}
+                    placeholder="Heather Grey"
+                    className="rounded-lg border border-[var(--border-strong)] bg-[var(--ink-elevated)] px-3.5 py-2.5 text-sm text-[var(--paper)] placeholder:text-[var(--stone)] focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </label>
+              </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--ink-elevated)] px-5 py-3 text-sm font-semibold text-[var(--paper)] transition hover:border-[var(--accent)] disabled:opacity-50 sm:w-auto"
+              >
+                <Tag className="h-4 w-4" />
+                {loading ? "Matching…" : "Match structured claim"}
+              </button>
+            </form>
+          )}
+        </div>
       </section>
 
       {error && (
@@ -309,7 +363,7 @@ export function PriceMatchPanel() {
       )}
 
       {!loading && data && (
-        <section className="flex flex-col gap-4">
+        <section ref={resultsRef} className="flex flex-col gap-4">
           <div className="pm-enter flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="font-display text-lg font-semibold text-[var(--paper)]">
@@ -321,7 +375,7 @@ export function PriceMatchPanel() {
                 {data.claim.size ? ` · ${data.claim.size}` : ""}
                 {data.claim.color ? ` · ${data.claim.color}` : ""} ·{" "}
                 {formatMoney(data.claim.priceCents)}
-                {rawClaim && rawClaim !== data.claim.title ? (
+                {usedFreeText ? (
                   <span className="block truncate opacity-70 sm:inline sm:before:content-['_|_']">
                     parsed from free text
                   </span>

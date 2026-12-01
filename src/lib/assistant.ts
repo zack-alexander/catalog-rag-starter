@@ -25,11 +25,11 @@ export function buildDeterministicSummary(search: SearchResponse): string {
         : `${item.sqftMin.toLocaleString()}-${item.sqftMax.toLocaleString()} SF`;
     const rationale = evidence.map((e) => e.label).join(", ");
     lines.push(
-      `- **${item.name}** (${item.district}) — ${size}, ${item.askingRate}, possession ${item.possession}. Rationale: ${rationale || "Live catalog listing"}.`,
+      `- ${item.name} (${item.district}) — ${size}, ${item.askingRate}, possession ${item.possession}. Rationale: ${rationale || "Live catalog listing"}.`,
     );
     for (const conflict of conflicts) {
       lines.push(
-        `  *Note:* ${conflict.sourceLabel} cites ${conflict.brochureValue}; authoritative live catalog is ${conflict.catalogValue}.`,
+        `  Note: ${conflict.sourceLabel} cites ${conflict.brochureValue}; authoritative live catalog is ${conflict.catalogValue}.`,
       );
     }
   }

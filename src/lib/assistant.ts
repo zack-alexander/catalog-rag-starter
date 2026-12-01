@@ -1,7 +1,7 @@
 import type { SearchResponse } from "./types";
 
 export interface AssistantReply {
-  readonly mode: "llm" | "deterministic-fallback";
+  readonly mode: "deterministic";
   readonly model: string;
   readonly answer: string;
   readonly search: SearchResponse;
@@ -38,91 +38,10 @@ export function buildDeterministicSummary(search: SearchResponse): string {
 }
 
 export async function generateGroundedReply(search: SearchResponse): Promise<AssistantReply> {
-  const apiKey = process.env.LLM_API_KEY?.trim();
-  const baseUrl = (process.env.LLM_BASE_URL?.trim() || "https://api.openai.com/v1").replace(
-    /\/+$/,
-    "",
-  );
-  const model = process.env.LLM_MODEL?.trim() || "gpt-4o-mini";
-
-  if (!apiKey) {
-    return {
-      mode: "deterministic-fallback",
-      model: "deterministic-engine",
-      answer: buildDeterministicSummary(search),
-      search,
-    };
-  }
-
-  const context = JSON.stringify(
-    search.results.map((r) => ({
-      id: r.item.id,
-      name: r.item.name,
-      district: r.item.district,
-      sqft: [r.item.sqftMin, r.item.sqftMax],
-      askingRate: r.item.askingRate,
-      possession: r.item.possession,
-      evidence: r.evidence,
-      conflicts: r.conflicts,
-    })),
-    null,
-    2,
-  );
-
-  let response: Response;
-  try {
-    response = await fetch(`${baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      // Degrade to the deterministic summary instead of hanging the request
-      // when the configured endpoint is slow or unreachable.
-      signal: AbortSignal.timeout(15_000),
-      body: JSON.stringify({
-        model,
-        temperature: 0.2,
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are a grounded catalog assistant. Cite only facts present in the provided tool results. Live catalog values always take precedence over brochure excerpts; disclose any listed source conflicts verbatim.",
-          },
-          {
-            role: "user",
-            content: `Query: ${search.query}\n\nTool results (search_catalog):\n${context}`,
-          },
-        ],
-      }),
-    });
-  } catch {
-    return {
-      mode: "deterministic-fallback",
-      model: "deterministic-engine",
-      answer: buildDeterministicSummary(search),
-      search,
-    };
-  }
-
-  if (!response.ok) {
-    return {
-      mode: "deterministic-fallback",
-      model: "deterministic-engine",
-      answer: buildDeterministicSummary(search),
-      search,
-    };
-  }
-
-  const data = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-  const answer = data.choices?.[0]?.message?.content?.trim() || buildDeterministicSummary(search);
-
   return {
-    mode: "llm",
-    model,
-    answer,
+    mode: "deterministic",
+    model: "deterministic-engine",
+    answer: buildDeterministicSummary(search),
     search,
   };
 }

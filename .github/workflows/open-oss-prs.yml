@@ -1,0 +1,59 @@
+name: Open OSS PRs
+
+on:
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: "Which PRs to open"
+        type: choice
+        options:
+          - both
+          - swr-site-482
+          - cloudflare-mcp-39
+        default: both
+
+permissions:
+  contents: read
+
+jobs:
+  open-prs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Require classic/user GH_TOKEN secret
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "::error::Add repository secret GH_TOKEN (classic PAT with public_repo, or fine-grained PAT that can fork + open PRs). The default GITHUB_TOKEN cannot fork vercel/swr-site or cloudflare/mcp."
+            exit 1
+          fi
+          echo "GH_TOKEN present (length ${#GH_TOKEN})"
+          # Probe identity + scopes without printing the token
+          curl -sI -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+            https://api.github.com/user | tee /tmp/headers.txt | grep -iE '^(HTTP|x-oauth-scopes|x-accepted-oauth-scopes)' || true
+          login="$(curl -s -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" https://api.github.com/user | jq -r .login)"
+          echo "token_login=$login"
+          if [ "$login" = "null" ] || [ -z "$login" ]; then
+            echo "::error::GH_TOKEN cannot read /user — need a user PAT, not an installation token."
+            exit 1
+          fi
+          echo "GITHUB_ACTOR=$login" >> "$GITHUB_ENV"
+
+      - name: Setup gh + git
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          gh auth status
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "github-actions[bot]"
+
+      - name: Open OSS pull requests
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          TARGETS: ${{ inputs.targets }}
+        run: |
+          chmod +x oss-contributions/scripts/open-oss-prs.sh
+          oss-contributions/scripts/open-oss-prs.sh

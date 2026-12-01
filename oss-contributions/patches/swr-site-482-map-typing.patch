@@ -1,0 +1,352 @@
+--- a/content/docs/advanced/cache.cn.mdx
++++ b/content/docs/advanced/cache.cn.mdx
+@@ -35,12 +35,12 @@
+ 
+ `SWRConfig` 的 `provider` 选项接收一个返回[缓存 provider](#cache-provider) 的函数。该 provider 将被 `SWRConfig` 范围内的所有 SWR hook 使用。例如：
+ 
+-```jsx
++```tsx
+ import useSWR, { SWRConfig } from 'swr'
+ 
+ function App() {
+   return (
+-    <SWRConfig value={{ provider: () => new Map() }}>
++    <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+       <Page/>
+     </SWRConfig>
+   )
+@@ -100,10 +100,10 @@
+ 
+ 你可能希望将缓存同步到 `localStorage`。下面是一个示例实现：
+ 
+-```jsx
++```tsx
+ function localStorageProvider() {
+   // 初始化时，我们将数据从 `localStorage` 恢复到一个 map 中。
+-  const map = new Map(JSON.parse(localStorage.getItem('app-cache') || '[]'))
++  const map = new Map<string, any>(JSON.parse(localStorage.getItem('app-cache') || '[]'))
+ 
+   // 在卸载 app 之前，我们将所有数据写回 `localStorage` 中。
+   window.addEventListener('beforeunload', () => {
+@@ -132,11 +132,11 @@
+ 
+ 在测试应用程序时，你可能希望重置测试用例之间的 SWR 缓存。你可以简单地使用空缓存 provider 包装你的应用程序。下面是一个使用 Jest 的例子：
+ 
+-```jsx
++```tsx
+ describe('test suite', async () => {
+   it('test case', async () => {
+     render(
+-      <SWRConfig value={{ provider: () => new Map() }}>
++      <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+         <App/>
+       </SWRConfig>
+     )
+--- a/content/docs/advanced/cache.es.mdx
++++ b/content/docs/advanced/cache.es.mdx
+@@ -35,12 +35,12 @@
+ 
+ The `provider` option of `SWRConfig` receives a function that returns a [cache provider](#cache-provider). The provider will then be used by all SWR hooks inside that `SWRConfig` boundary. For example:
+ 
+-```jsx
++```tsx
+ import useSWR, { SWRConfig } from 'swr'
+ 
+ function App() {
+   return (
+-    <SWRConfig value={{ provider: () => new Map() }}>
++    <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+       <Page/>
+     </SWRConfig>
+   )
+@@ -100,10 +100,10 @@
+ 
+ You might want to sync your cache to `localStorage`. Here's an example implementation:
+ 
+-```jsx
++```tsx
+ function localStorageProvider() {
+   // When initializing, we restore the data from `localStorage` into a map.
+-  const map = new Map(JSON.parse(localStorage.getItem('app-cache') || '[]'))
++  const map = new Map<string, any>(JSON.parse(localStorage.getItem('app-cache') || '[]'))
+ 
+   // Before unloading the app, we write back all the data into `localStorage`.
+   window.addEventListener('beforeunload', () => {
+@@ -132,11 +132,11 @@
+ 
+ When testing your application, you might want to reset the SWR cache between test cases. You can simply wrap your application with an empty cache provider. Here's an example with Jest:
+ 
+-```jsx
++```tsx
+ describe('test suite', async () => {
+   it('test case', async () => {
+     render(
+-      <SWRConfig value={{ provider: () => new Map() }}>
++      <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+         <App/>
+       </SWRConfig>
+     )
+--- a/content/docs/advanced/cache.fr.mdx
++++ b/content/docs/advanced/cache.fr.mdx
+@@ -35,12 +35,12 @@
+ 
+ L'option `provider` de `SWRConfig` reçoit une fonction qui renvoie un [fournisseur de cache](#cache-provider). Le fournisseur sera ensuite utilisé par tous les hooks SWR à l'intérieur de cette limite `SWRConfig`. Par exemple:
+ 
+-```jsx
++```tsx
+ import useSWR, { SWRConfig } from 'swr'
+ 
+ function App() {
+   return (
+-    <SWRConfig value={{ provider: () => new Map() }}>
++    <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+       <Page/>
+     </SWRConfig>
+   )
+@@ -100,10 +100,10 @@
+ 
+ Vous pouvez synchroniser votre cache avec `localStorage`. Voici un exemple d'implémentation:
+ 
+-```jsx
++```tsx
+ function localStorageProvider() {
+   // Pendant l'initialisation, nous restaurons les données de `localStorage` dans une map.
+-  const map = new Map(JSON.parse(localStorage.getItem('app-cache') || '[]'))
++  const map = new Map<string, any>(JSON.parse(localStorage.getItem('app-cache') || '[]'))
+ 
+   // Abant de décharger l'application, nous réécrivons toutes les données dans `localStorage`.
+   window.addEventListener('beforeunload', () => {
+@@ -132,11 +132,11 @@
+ 
+ Lorsque vous testez votre application, vous voudrez peut-être réinitialiser le cache SWR entre les cas de test. Vous pouvez simplement envelopper votre application avec un fournisseur de cache vide. Voici un exemple avec Jest:
+ 
+-```jsx
++```tsx
+ describe('test suite', async () => {
+   it('test case', async () => {
+     render(
+-      <SWRConfig value={{ provider: () => new Map() }}>
++      <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+         <App/>
+       </SWRConfig>
+     )
+--- a/content/docs/advanced/cache.ja.mdx
++++ b/content/docs/advanced/cache.ja.mdx
+@@ -35,12 +35,12 @@
+ 
+ `SWRConfig` の `provider` オプションは、 [キャッシュプロバイダー](#キャッシュプロバイダー)を返す関数を受け取ります。受け取ったプロバイダーは、その `SWRConfig` の範囲内のすべての SWR フックで使用されます。例：
+ 
+-```jsx
++```tsx
+ import useSWR, { SWRConfig } from 'swr'
+ 
+ function App() {
+   return (
+-    <SWRConfig value={{ provider: () => new Map() }}>
++    <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+       <Page/>
+     </SWRConfig>
+   )
+@@ -100,10 +100,10 @@
+ 
+ キャッシュを `localStorage` で同期しても良いかもしれません。実装例は次の通りです：
+ 
+-```jsx
++```tsx
+ function localStorageProvider() {
+   // 初期化時に、 `localStorage` から Map にデータを復元します。
+-  const map = new Map(JSON.parse(localStorage.getItem('app-cache') || '[]'))
++  const map = new Map<string, any>(JSON.parse(localStorage.getItem('app-cache') || '[]'))
+ 
+   // アプリが終了する前に、すべてのデータを `localStorage` に保存します。
+   window.addEventListener('beforeunload', () => {
+@@ -132,11 +132,11 @@
+ 
+ アプリケーションをテストするときは、テストケース間で SWR キャッシュをリセットすることをオススメします。空のキャッシュプロバイダーでアプリケーションをラップするだけです。 Jest の例を次に示します：
+ 
+-```jsx
++```tsx
+ describe('test suite', async () => {
+   it('test case', async () => {
+     render(
+-      <SWRConfig value={{ provider: () => new Map() }}>
++      <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+         <App/>
+       </SWRConfig>
+     )
+--- a/content/docs/advanced/cache.ko.mdx
++++ b/content/docs/advanced/cache.ko.mdx
+@@ -35,12 +35,12 @@
+ 
+ `SWRConfig`의 `provider` 옵션은 [캐시 공급자](#cache-provider)를 반환하는 함수를 받습니다. 그러면 공급자를 `SWRConfig` 경계 내의 모든 SWR hook에서 사용할 수 있습니다.
+ 
+-```jsx
++```tsx
+ import useSWR, { SWRConfig } from 'swr'
+ 
+ function App() {
+   return (
+-    <SWRConfig value={{ provider: () => new Map() }}>
++    <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+       <Page/>
+     </SWRConfig>
+   )
+@@ -100,10 +100,10 @@
+ 
+ 캐시를 `localStorage`와 동기화하길 원할 수도 있습니다. 다음은 구현 예시입니다.
+ 
+-```jsx
++```tsx
+ function localStorageProvider() {
+   // 초기화할 때, `localStorage`의 데이터를 map으로 복구합니다.
+-  const map = new Map(JSON.parse(localStorage.getItem('app-cache') || '[]'))
++  const map = new Map<string, any>(JSON.parse(localStorage.getItem('app-cache') || '[]'))
+ 
+   // app을 unloading하기 전에, 모든 데이터를 `localStorage`에 다시 씁니다.
+   window.addEventListener('beforeunload', () => {
+@@ -132,11 +132,11 @@
+ 
+ 애플리케이션을 테스트할 때, 테스트 케이스 간 SWR 캐시를 초기화하길 원할 수도 있습니다. 간단하게 빈 캐시 공급자로 애플리케이션을 감싸면 됩니다. 다음은 Jest를 사용한 예시입니다.
+ 
+-```jsx
++```tsx
+ describe('test suite', async () => {
+   it('test case', async () => {
+     render(
+-      <SWRConfig value={{ provider: () => new Map() }}>
++      <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+         <App/>
+       </SWRConfig>
+     )
+--- a/content/docs/advanced/cache.mdx
++++ b/content/docs/advanced/cache.mdx
+@@ -40,12 +40,12 @@
+ 
+ The `provider` option of `SWRConfig` receives a function that returns a [cache provider](#cache-provider). The provider will then be used by all SWR hooks inside that `SWRConfig` boundary. For example:
+ 
+-```jsx
++```tsx
+ import useSWR, { SWRConfig } from 'swr'
+ 
+ function App() {
+   return (
+-    <SWRConfig value={{ provider: () => new Map() }}>
++    <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+       <Page/>
+     </SWRConfig>
+   )
+@@ -105,10 +105,10 @@
+ 
+ You might want to sync your cache to `localStorage`. Here's an example implementation:
+ 
+-```jsx
++```tsx
+ function localStorageProvider() {
+   // When initializing, we restore the data from `localStorage` into a map.
+-  const map = new Map(JSON.parse(localStorage.getItem('app-cache') || '[]'))
++  const map = new Map<string, any>(JSON.parse(localStorage.getItem('app-cache') || '[]'))
+ 
+   // Before unloading the app, we write back all the data into `localStorage`.
+   window.addEventListener('beforeunload', () => {
+@@ -137,11 +137,11 @@
+ 
+ When testing your application, you might want to reset the SWR cache between test cases. You can simply wrap your application with an empty cache provider. Here's an example with Jest:
+ 
+-```jsx
++```tsx
+ describe('test suite', async () => {
+   it('test case', async () => {
+     render(
+-      <SWRConfig value={{ provider: () => new Map() }}>
++      <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+         <App/>
+       </SWRConfig>
+     )
+--- a/content/docs/advanced/cache.pt.mdx
++++ b/content/docs/advanced/cache.pt.mdx
+@@ -38,12 +38,12 @@
+ 
+ A opção `provider` do `SWRConfig` recebe uma função que retorna um [cache provider](#cache-provider). O provider será usado por todos os hooks SWR dentro dos limites de configuração do `SWRConfig`. Por exemplo:
+ 
+-```jsx
++```tsx
+ import useSWR, { SWRConfig } from 'swr'
+ 
+ function App() {
+   return (
+-    <SWRConfig value={{ provider: () => new Map() }}>
++    <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+       <Page/>
+     </SWRConfig>
+   )
+@@ -103,10 +103,10 @@
+ 
+ Você pode querer sincronizar seu cache com `localStorage`. Aqui está um exemplo de implementação:
+ 
+-```jsx
++```tsx
+ function localStorageProvider() {
+   // Ao inicializar, restauramos os dados de `localStorage` em um mapa.
+-  const map = new Map(JSON.parse(localStorage.getItem('app-cache') || '[]'))
++  const map = new Map<string, any>(JSON.parse(localStorage.getItem('app-cache') || '[]'))
+ 
+   // Antes de descarregar o aplicativo, gravamos todos os dados em `localStorage`.
+   window.addEventListener('beforeunload', () => {
+@@ -135,11 +135,11 @@
+ 
+ Ao testar seu aplicativo, talvez você queira redefinir o cache SWR entre os casos de teste. Você pode simplesmente envolver seu aplicativo com um cache provider vazio. Aqui está um exemplo com Jest:
+ 
+-```jsx
++```tsx
+ describe('test suite', async () => {
+   it('test case', async () => {
+     render(
+-      <SWRConfig value={{ provider: () => new Map() }}>
++      <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+         <App/>
+       </SWRConfig>
+     )
+--- a/content/docs/advanced/cache.ru.mdx
++++ b/content/docs/advanced/cache.ru.mdx
+@@ -41,12 +41,12 @@
+ Опция `provider` в `SWRConfig` получает функцию, которая возвращает [провайдер кеша](#провайдер-кеша).
+ Затем провайдер будет использоваться всеми хуками SWR в пределах `SWRConfig`. Например:
+ 
+-```jsx
++```tsx
+ import useSWR, { SWRConfig } from 'swr'
+ 
+ function App() {
+   return (
+-    <SWRConfig value={{ provider: () => new Map() }}>
++    <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+       <Page/>
+     </SWRConfig>
+   )
+@@ -113,10 +113,10 @@
+ 
+ Возможно, вы захотите синхронизировать свой кеш с `localStorage`. Вот пример реализации:
+ 
+-```jsx
++```tsx
+ function localStorageProvider() {
+   // При инициализации мы восстанавливаем данные из `localStorage` в Map.
+-  const map = new Map(JSON.parse(localStorage.getItem('app-cache') || '[]'))
++  const map = new Map<string, any>(JSON.parse(localStorage.getItem('app-cache') || '[]'))
+ 
+   // Перед выгрузкой приложения мы записываем все данные обратно в `localStorage`.
+   window.addEventListener('beforeunload', () => {
+@@ -148,11 +148,11 @@
+ При тестировании приложения вы можете сбросить кеш SWR между тестами. Вы можете просто обернуть
+ ваше приложение пустым провайдером кеша. Вот пример с Jest:
+ 
+-```jsx
++```tsx
+ describe('тестирование', async () => {
+   it('тестовый пример', async () => {
+     render(
+-      <SWRConfig value={{ provider: () => new Map() }}>
++      <SWRConfig value={{ provider: () => new Map<string, any>() }}>
+         <App/>
+       </SWRConfig>
+     )
